@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fahamu Shamba - Farmer Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e5631 0%, #2d7649 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 0;
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #1e5631;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #2d7649;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.95em;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1e5631;
+            box-shadow: 0 0 5px rgba(30, 86, 49, 0.3);
+        }
+
+        button {
+            background: linear-gradient(135deg, #1e5631 0%, #2d7649 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 86, 49, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .recommendations {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .recommendation-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-left: 5px solid #2d7649;
+            padding: 15px;
+            border-radius: 5px;
+            transition: transform 0.3s;
+        }
+
+        .recommendation-card:hover {
+            transform: translateX(5px);
+        }
+
+        .recommendation-card h3 {
+            color: #1e5631;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .score {
+            display: inline-block;
+            background: #1e5631;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #1e5631;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 5px solid #dc3545;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 5px solid #28a745;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            background: #f0f8f5;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #1e5631;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-weight: bold;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab.active {
+            color: #1e5631;
+            border-bottom-color: #1e5631;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .comparison-item {
+            background: #f0f8f5;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .comparison-label {
+            color: #1e5631;
+            font-weight: bold;
+        }
+
+        footer {
+            background: #1e5631;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            border-radius: 0 0 10px 10px;
+            margin-top: 20px;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .language-selector select {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            background: white;
+            color: #1e5631;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid #1e5631;
+        }
+
+        .language-selector select:focus {
+            outline: none;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                max-width: 100%;
+            }
+
+            header {
+                padding: 15px;
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            header h1 {
+                font-size: 1.5em;
+                margin-bottom: 5px;
+            }
+
+            header p {
+                font-size: 13px;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .card {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .card h2 {
+                font-size: 1.1em;
+                padding-bottom: 8px;
+            }
+
+            .form-group {
+                margin-bottom: 12px;
+            }
+
+            label {
+                font-size: 13px;
+                margin-bottom: 4px;
+            }
+
+            input, select {
+                padding: 10px;
+                font-size: 16px;
+            }
+
+            button {
+                width: 100%;
+                padding: 10px;
+                font-size: 14px;
+            }
+
+            .recommendations {
+                gap: 10px;
+            }
+
+            .recommendation-card {
+                padding: 12px;
+            }
+
+            .recommendation-card h3 {
+                font-size: 1em;
+                margin-bottom: 8px;
+            }
+
+            .score {
+                padding: 4px 8px;
+                font-size: 11px;
+            }
+
+            .info-row {
+                font-size: 12px;
+                margin: 4px 0;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+
+            .stat-item {
+                padding: 8px;
+            }
+
+            .stat-value {
+                font-size: 1.2em;
+            }
+
+            .stat-label {
+                font-size: 11px;
+                margin-top: 3px;
+            }
+
+            .tabs {
+                gap: 0;
+                margin-bottom: 10px;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .tab {
+                padding: 8px 12px;
+                font-size: 12px;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .comparison {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .comparison-item {
+                padding: 8px;
+                font-size: 12px;
+            }
+
+            .header-controls {
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+
+            .language-selector select {
+                width: 100%;
+                font-size: 14px;
+            }
+
+            footer {
+                padding: 15px;
+                font-size: 12px;
+                text-align: center;
+            }
+
+            footer p {
+                margin: 5px 0;
+                font-size: 11px;
+            }
+
+            footer a {
+                font-size: 11px;
+            }
+
+            .full-width {
+                grid-column: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+
+            header {
+                padding: 10px;
+            }
+
+            header h1 {
+                font-size: 1.2em;
+            }
+
+            header p {
+                font-size: 12px;
+            }
+
+            .card {
+                padding: 10px;
+                border-radius: 8px;
+            }
+
+            .card h2 {
+                font-size: 1em;
+                margin-bottom: 10px;
+            }
+
+            .form-group {
+                margin-bottom: 10px;
+            }
+
+            label {
+                font-size: 12px;
+            }
+
+            input, select {
+                padding: 8px;
+                font-size: 14px;
+                border-radius: 4px;
+            }
+
+            button {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+
+            .recommendation-card {
+                padding: 10px;
+                margin-bottom: 8px;
+            }
+
+            .recommendation-card h3 {
+                font-size: 0.95em;
+            }
+
+            .info-row {
+                font-size: 11px;
+                margin: 3px 0;
+            }
+
+            .tabs {
+                gap: 0;
+                margin-bottom: 8px;
+            }
+
+            .tab {
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+
+            .stat-value {
+                font-size: 1.1em;
+            }
+
+            footer {
+                padding: 10px;
+                font-size: 10px;
+            }
+
+            footer a {
+                display: block;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div style="flex: 1;">
+                <h1>🌾 <span id="headerTitle">Fahamu Shamba</span></h1>
+                <p id="headerSubtitle">Smart Crop Recommendation System for Smallholder Farmers</p>
+            </div>
+            <div class="language-selector">
+                <label for="languageSelect" style="color: white; margin: 0;">🌐</label>
+                <select id="languageSelect" onchange="changeLanguage()">
+                    <option value="english">English</option>
+                    <option value="swahili">Kiswahili</option>
+                    <option value="luo">Dholuo</option>
+                </select>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Left: Input Form -->
+            <div class="card">
+                <h2 id="farmProfileLabel">📋 Farm Profile</h2>
+                
+                <div class="form-group">
+                    <label for="phoneNumber" id="phoneNumberLabel">Phone Number:</label>
+                    <input type="tel" id="phoneNumber" placeholder="+254712345678 or 0712345678">
+                </div>
+
+                <div class="form-group">
+                    <label for="subCounty" id="subCountyLabel">Sub-County:</label>
+                    <select id="subCounty">
+                        <option value="" id="selectSubCountyOpt">Select Sub-County</option>
+                        <option value="bondo" id="opt_bondo">Bondo</option>
+                        <option value="ugunja" id="opt_ugunja">Ugunja</option>
+                        <option value="yala" id="opt_yala">Yala</option>
+                        <option value="gem" id="opt_gem">Gem</option>
+                        <option value="alego" id="opt_alego">Alego</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="soilType" id="soilTypeLabel">Soil Type:</label>
+                    <select id="soilType">
+                        <option value="" id="selectSoilTypeOpt">Select Soil Type</option>
+                        <option value="sandy" id="opt_sandy">Sandy</option>
+                        <option value="clay" id="opt_clay">Clay</option>
+                        <option value="loam" id="opt_loam">Loam</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="season" id="seasonLabel">Season:</label>
+                    <select id="season">
+                        <option value="" id="selectSeasonOpt">Select Season</option>
+                        <option value="long_rains" id="opt_longRains">Long Rains (March-August)</option>
+                        <option value="short_rains" id="opt_shortRains">Short Rains (October-December)</option>
+                        <option value="dry" id="opt_drySeason">Dry Season (January-February)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="farmSize" id="farmSizeLabel">Farm Size (hectares):</label>
+                    <input type="number" id="farmSize" placeholder="e.g., 2.5" min="0.1" step="0.1" value="2">
+                </div>
+
+                <div class="form-group">
+                    <label for="budget" id="budgetLabel">Budget (KSh):</label>
+                    <input type="number" id="budget" placeholder="e.g., 5000" min="0" value="5000">
+                </div>
+
+                <div class="form-group">
+                    <label for="waterSource" id="waterSourceLabel">Water Source:</label>
+                    <select id="waterSource">
+                        <option value="Rainfall" id="opt_rainfall">Rainfall</option>
+                        <option value="Well" id="opt_well">Well</option>
+                        <option value="Borehole" id="opt_borehole">Borehole</option>
+                        <option value="Irrigation" id="opt_irrigation">Irrigation</option>
+                    </select>
+                </div>
+
+                <button id="getRecBtn" onclick="getRecommendation()">Get Recommendation</button>
+            </div>
+
+            <!-- Right: Recommendations -->
+            <div class="card">
+                <h2 id="topRecommendationsLabel">🌱 Top Recommendations</h2>
+                <div id="recommendationsContainer">
+                    <p class="loading" id="fillFormMsg">Fill in the form and click "Get Recommendation" to see results</p>
+                </div>
+            </div>
+
+            <!-- Full Width: Analysis -->
+            <div class="card full-width">
+                <h2 id="detailedAnalysisLabel">📊 Detailed Analysis</h2>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('soil')" id="soilTabBtn">Soil Assessment</button>
+                    <button class="tab" onclick="switchTab('market')" id="marketTabBtn">Market Prices</button>
+                    <button class="tab" onclick="switchTab('weather')" id="weatherTabBtn">Weather Data</button>
+                    <button class="tab" onclick="switchTab('suggestions')" id="suggestionsTabBtn">Suggestions</button>
+                </div>
+
+                <div id="soil" class="tab-content active">
+                    <p class="loading" id="soilLoadMsg">Soil data will appear here</p>
+                </div>
+
+                <div id="market" class="tab-content">
+                    <p class="loading" id="marketLoadMsg">Market prices will appear here</p>
+                </div>
+
+                <div id="weather" class="tab-content">
+                    <p class="loading" id="weatherLoadMsg">Weather data will appear here</p>
+                </div>
+
+                <div id="suggestions" class="tab-content">
+                    <p class="loading" id="suggestionsLoadMsg">Suggestions will appear here</p>
+                </div>
+            </div>
+
+            <!-- Sample Data -->
+            <div class="card full-width">
+                <h2 id="sampleDataLabel">📚 Sample Data</h2>
+                <p style="margin-bottom: 15px; color: #666;" id="sampleDataMsg">Use these demo values to test the system:</p>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-label" id="demoFarmer1Label">Demo Farmer 1</div>
+                        <button onclick="loadSample(0)" style="margin-top: 10px; padding: 8px;">James Ochieng</button>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label" id="demoFarmer2Label">Demo Farmer 2</div>
+                        <button onclick="loadSample(1)" style="margin-top: 10px; padding: 8px;">Mary Kipchoge</button>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label" id="demoFarmer3Label">Demo Farmer 3</div>
+                        <button onclick="loadSample(2)" style="margin-top: 10px; padding: 8px;">Peter Mwangi</button>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <footer>
+            <p id="footerText">&copy; 2025 Fahamu Shamba - AI-Powered Crop Recommendation System</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">
+                <a href="/api-tester" style="color: #4db8a8; text-decoration: none;" id="apiTesterLink">API Tester</a> | 
+                <a href="/ussd-simulator" style="color: #4db8a8; text-decoration: none;" id="ussdLink">USSD Simulator</a> | 
+                <a href="/api/test" style="color: #4db8a8; text-decoration: none;" id="apiStatusLink">API Status</a>
+            </p>
+            </footer>
+    </div>
+
+    <script src="/js/translations.js"></script>
+    <script>
+        // Initialize language on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('fahamu_language') || 'english';
+            document.getElementById('languageSelect').value = savedLang;
+            updatePageLanguage();
+        });
+
+        // Change language function
+        function changeLanguage() {
+            const selectedLang = document.getElementById('languageSelect').value;
+            i18n.setLanguage(selectedLang);
+            updatePageLanguage();
+        }
+
+        // Update all page text based on current language
+        function updatePageLanguage() {
+            // Header
+            document.getElementById('headerTitle').textContent = i18n.t('headerTitle');
+            document.getElementById('headerSubtitle').textContent = i18n.t('headerSubtitle');
+
+            // Form labels
+            document.getElementById('farmProfileLabel').textContent = i18n.t('farmProfile');
+            document.getElementById('phoneNumberLabel').textContent = i18n.t('phoneNumber') + ':';
+            document.getElementById('subCountyLabel').textContent = i18n.t('subCounty') + ':';
+            document.getElementById('soilTypeLabel').textContent = i18n.t('soilType') + ':';
+            document.getElementById('seasonLabel').textContent = i18n.t('season') + ':';
+            document.getElementById('farmSizeLabel').textContent = i18n.t('farmSize') + ':';
+            document.getElementById('budgetLabel').textContent = i18n.t('budget') + ':';
+            document.getElementById('waterSourceLabel').textContent = i18n.t('waterSource') + ':';
+
+            // Options
+            document.getElementById('selectSubCountyOpt').textContent = i18n.t('selectSubCounty') || 'Select Sub-County';
+            document.getElementById('selectSoilTypeOpt').textContent = i18n.t('selectSoilType') || 'Select Soil Type';
+            document.getElementById('selectSeasonOpt').textContent = i18n.t('selectSeason') || 'Select Season';
+            
+            // Soil types
+            document.getElementById('opt_sandy').textContent = i18n.t('sandy');
+            document.getElementById('opt_clay').textContent = i18n.t('clay');
+            document.getElementById('opt_loam').textContent = i18n.t('loam');
+
+            // Seasons
+            document.getElementById('opt_longRains').textContent = i18n.t('longRains');
+            document.getElementById('opt_shortRains').textContent = i18n.t('shortRains');
+            document.getElementById('opt_drySeason').textContent = i18n.t('drySeason');
+
+            // Water sources
+            document.getElementById('opt_rainfall').textContent = i18n.t('rainfall');
+            document.getElementById('opt_well').textContent = i18n.t('well');
+            document.getElementById('opt_borehole').textContent = i18n.t('borehole');
+            document.getElementById('opt_irrigation').textContent = i18n.t('irrigation');
+
+            // Buttons and headings
+            document.getElementById('getRecBtn').textContent = i18n.t('getRecommendation');
+            document.getElementById('topRecommendationsLabel').textContent = i18n.t('topRecommendations');
+            document.getElementById('fillFormMsg').textContent = i18n.t('loading');
+            document.getElementById('detailedAnalysisLabel').textContent = i18n.t('detailedAnalysis');
+            document.getElementById('soilTabBtn').textContent = i18n.t('soilAssessment');
+            document.getElementById('marketTabBtn').textContent = i18n.t('marketPrices');
+            document.getElementById('weatherTabBtn').textContent = i18n.t('weatherData');
+            document.getElementById('suggestionsTabBtn').textContent = i18n.t('suggestions');
+            document.getElementById('sampleDataLabel').textContent = i18n.t('sampleData');
+            document.getElementById('sampleDataMsg').textContent = i18n.t('useDemoValues');
+            document.getElementById('demoFarmer1Label').textContent = i18n.t('demoFarmer1');
+            document.getElementById('demoFarmer2Label').textContent = i18n.t('demoFarmer2');
+            document.getElementById('demoFarmer3Label').textContent = i18n.t('demoFarmer3');
+
+            // Footer
+            document.getElementById('footerText').textContent = i18n.t('copyright');
+            document.getElementById('apiTesterLink').textContent = i18n.t('apiTester');
+            document.getElementById('ussdLink').textContent = i18n.t('ussdSimulator');
+            document.getElementById('apiStatusLink').textContent = i18n.t('apiStatus');
+        }
+
+        const sampleFarmers = [
+            { phoneNumber: '254712345678', subCounty: 'bondo', soilType: 'loam', season: 'long_rains', farmSize: 2.5, budget: 5000, waterSource: 'Rainfall' },
+            { phoneNumber: '254723456789', subCounty: 'ugunja', soilType: 'sandy', season: 'short_rains', farmSize: 1.8, budget: 3500, waterSource: 'Well' },
+            { phoneNumber: '254734567890', subCounty: 'yala', soilType: 'sandy', season: 'dry', farmSize: 3.2, budget: 8000, waterSource: 'Rainfall' }
+        ];
+
+        function loadSample(index) {
+            const farmer = sampleFarmers[index];
+            document.getElementById('phoneNumber').value = farmer.phoneNumber;
+            document.getElementById('subCounty').value = farmer.subCounty;
+            document.getElementById('soilType').value = farmer.soilType;
+            document.getElementById('season').value = farmer.season;
+            document.getElementById('farmSize').value = farmer.farmSize;
+            document.getElementById('budget').value = farmer.budget;
+            document.getElementById('waterSource').value = farmer.waterSource;
+            getRecommendation();
+        }
+
+        async function getRecommendation() {
+            const subCounty = document.getElementById('subCounty').value;
+            const soilType = document.getElementById('soilType').value;
+            const season = document.getElementById('season').value;
+
+            if (!subCounty || !soilType || !season) {
+                alert(i18n.t('fillAllFields'));
+                return;
+            }
+
+            const farmSize = parseFloat(document.getElementById('farmSize').value);
+            const budget = parseInt(document.getElementById('budget').value);
+            const waterSource = document.getElementById('waterSource').value;
+            const phoneNumber = document.getElementById('phoneNumber').value;
+
+            try {
+                document.getElementById('recommendationsContainer').innerHTML = '<p class="loading">' + i18n.t('analyzing') + '</p>';
+
+                const response = await fetch('/api/analyze-farm', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ subCounty, soilType, season, budget, farmSize, waterSource })
+                });
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    document.getElementById('recommendationsContainer').innerHTML = `<p class="error">${result.message}</p>`;
+                    return;
+                }
+
+                const { recommendations, soilAssessment, weather, analysis } = result.data;
+
+                // Display recommendations
+                let html = '';
+                recommendations.recommendations.forEach((rec, idx) => {
+                    html += `
+                        <div class="recommendation-card">
+                            <h3>${idx + 1}. ${rec.name}</h3>
+                            <span class="score">${i18n.t('suitability')}: ${rec.score}%</span>
+                            <div class="info-row">
+                                <span class="info-label">${i18n.t('marketPrice')}:</span>
+                                <span>KSh ${rec.marketPrice?.price}/kg (${rec.marketPrice?.trend})</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">${i18n.t('expectedYield')}:</span>
+                                <span>${rec.yieldRange}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">${i18n.t('waterRequired')}:</span>
+                                <span>${rec.waterReq}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">${i18n.t('plantingWindow')}:</span>
+                                <span>${rec.plantingWindow}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">${i18n.t('inputRequirements')}:</span>
+                                <span>${rec.inputs}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">${i18n.t('why')}:</span>
+                                <span>${rec.reasons?.[i18n.getLanguage()] || rec.reasons?.english || rec.reason}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('recommendationsContainer').innerHTML = html;
+
+                // Display soil assessment
+                if (soilAssessment) {
+                    let soilHtml = `
+                        <div style="margin-bottom: 15px;">
+                            <strong>${i18n.t('soilQuality')}: ${soilAssessment.assessment.quality}</strong>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div class="comparison">
+                                <div class="comparison-item">
+                                    <div class="comparison-label">${i18n.t('pH')}:</div>
+                                    <div>${soilAssessment.pH.toFixed(1)}</div>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-label">${i18n.t('nitrogen')}:</div>
+                                    <div>${soilAssessment.nitrogen.toFixed(1)}%</div>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-label">${i18n.t('phosphorus')}:</div>
+                                    <div>${soilAssessment.phosphorus.toFixed(1)} mg/kg</div>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-label">${i18n.t('potassium')}:</div>
+                                    <div>${soilAssessment.potassium.toFixed(0)} mg/kg</div>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-label">${i18n.t('organicMatter')}:</div>
+                                    <div>${soilAssessment.organicMatter.toFixed(1)}%</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    if (soilAssessment.assessment.issues.length > 0) {
+                        soilHtml += '<div class="error"><strong>' + i18n.t('issuesToAddress') + ':</strong><ul>';
+                        soilAssessment.assessment.issues.forEach(issue => {
+                            soilHtml += `<li>${issue}</li>`;
+                        });
+                        soilHtml += '</ul></div>';
+                    }
+                    
+                    document.getElementById('soil').innerHTML = soilHtml;
+                }
+
+                // Display weather
+                if (weather) {
+                    const weatherHtml = `
+                        <div class="comparison">
+                            <div class="comparison-item">
+                                <div class="comparison-label">${i18n.t('season')}:</div>
+                                <div>${weather.season}</div>
+                            </div>
+                            <div class="comparison-item">
+                                <div class="comparison-label">${i18n.t('rainfall_mm')}:</div>
+                                <div>${weather.rainfall}mm</div>
+                            </div>
+                            <div class="comparison-item">
+                                <div class="comparison-label">${i18n.t('temperature')}:</div>
+                                <div>${weather.temperature}°C</div>
+                            </div>
+                            <div class="comparison-item">
+                                <div class="comparison-label">${i18n.t('humidity')}:</div>
+                                <div>${weather.humidity}%</div>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('weather').innerHTML = weatherHtml;
+                }
+
+                // Display market prices
+                const marketHtml = recommendations.recommendations.map(rec => `
+                    <div class="info-row">
+                        <span class="info-label">${rec.name}:</span>
+                        <span>KSh ${rec.marketPrice?.price}/kg (${rec.marketPrice?.trend})</span>
+                    </div>
+                `).join('');
+                document.getElementById('market').innerHTML = marketHtml;
+
+                // Display suggestions
+                if (analysis.suggestions) {
+                    let suggestionsHtml = '';
+                    analysis.suggestions.forEach(s => {
+                        suggestionsHtml += `
+                            <div style="margin-bottom: 15px; padding: 10px; background: #f0f8f5; border-radius: 5px;">
+                                <strong>${s.message}</strong>
+                                <ul style="margin: 10px 0 0 20px;">
+                                    ${s.actions.map(a => `<li>${a}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `;
+                    });
+                    document.getElementById('suggestions').innerHTML = suggestionsHtml;
+                }
+
+            } catch (error) {
+                document.getElementById('recommendationsContainer').innerHTML = `<p class="error">Error: ${error.message}</p>`;
+            }
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Allow Enter key to submit
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                getRecommendation();
+            }
+        });
+    </script>
+</body>
+</html>

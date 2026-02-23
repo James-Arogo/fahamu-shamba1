@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fahamu Shamba - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f0f4f8;
+            color: #2c3e50;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e5631 0%, #2d7649 100%);
+            color: white;
+            padding: 25px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #1e5631;
+        }
+
+        .btn-primary:hover {
+            background: #f0f4f8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e7f0;
+            background: white;
+            padding: 0 20px;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab-btn {
+            padding: 16px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #7f8c8d;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+            bottom: -2px;
+        }
+
+        .tab-btn:hover {
+            color: #1e5631;
+        }
+
+        .tab-btn.active {
+            color: #1e5631;
+            border-bottom-color: #1e5631;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            border-left: 5px solid #1e5631;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-card h3 {
+            color: #7f8c8d;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .stat-card .value {
+            font-size: 2.8em;
+            font-weight: 700;
+            color: #1e5631;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .label {
+            color: #95a5a6;
+            font-size: 0.9em;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .chart-box h2 {
+            color: #1e5631;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .data-table {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+
+        .data-table h2 {
+            color: #1e5631;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table thead {
+            background: #f8fafb;
+            border-bottom: 2px solid #e0e7f0;
+        }
+
+        table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #1e5631;
+            font-size: 0.95em;
+        }
+
+        table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e7f0;
+        }
+
+        table tbody tr:hover {
+            background: #f8fafb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-primary {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #1e5631;
+            box-shadow: 0 0 0 3px rgba(30, 86, 49, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #95a5a6;
+        }
+
+        .spinner {
+            border: 3px solid #ecf0f1;
+            border-top: 3px solid #1e5631;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .soil-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .soil-item {
+            background: #f8fafb;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #1e5631;
+        }
+
+        .soil-item strong {
+            display: block;
+            color: #1e5631;
+            margin-bottom: 5px;
+        }
+
+        .soil-item span {
+            color: #7f8c8d;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #95a5a6;
+        }
+
+        .empty-state p {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .weather-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .weather-card h3 {
+            margin: 0 0 15px;
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .weather-main {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .weather-temp {
+            font-size: 3em;
+            font-weight: 700;
+        }
+
+        .weather-icon {
+            font-size: 3.5em;
+        }
+
+        .weather-desc {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            opacity: 0.95;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            padding-top: 15px;
+        }
+
+        .weather-detail {
+            font-size: 0.9em;
+        }
+
+        .weather-detail strong {
+            display: block;
+            opacity: 0.8;
+            font-size: 0.85em;
+        }
+
+        .weather-location {
+            font-size: 1em;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+            opacity: 0.8;
+        }
+
+        .weather-loading {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .header {
+                padding: 20px 30px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .weather-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+                padding: 15px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.3em;
+                gap: 8px;
+            }
+
+            .header-actions {
+                gap: 10px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .btn {
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+
+            .container {
+                padding: 20px 10px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-card h3 {
+                font-size: 11px;
+            }
+
+            .stat-card .value {
+                font-size: 1.8em;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .chart-box {
+                padding: 15px;
+            }
+
+            .chart-box h2 {
+                font-size: 1em;
+                margin-bottom: 15px;
+            }
+
+            .data-table {
+                padding: 15px;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .data-table h2 {
+                font-size: 1em;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            table th {
+                padding: 10px;
+                font-size: 11px;
+            }
+
+            table td {
+                padding: 8px;
+                font-size: 11px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .form-group {
+                margin-bottom: 10px;
+            }
+
+            label {
+                font-size: 12px;
+            }
+
+            select, input {
+                padding: 8px;
+                font-size: 14px;
+            }
+
+            .tabs {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding: 0 10px;
+                gap: 0;
+            }
+
+            .tab-btn {
+                padding: 12px 12px;
+                font-size: 11px;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            .tab-content {
+                padding: 10px 0;
+            }
+
+            .soil-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .soil-item {
+                padding: 10px;
+                font-size: 12px;
+            }
+
+            .weather-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .weather-card {
+                padding: 15px;
+            }
+
+            .weather-temp {
+                font-size: 2em;
+            }
+
+            .weather-icon {
+                font-size: 2.5em;
+            }
+
+            .weather-details {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .weather-detail {
+                font-size: 11px;
+            }
+
+            .badge {
+                padding: 4px 8px;
+                font-size: 10px;
+            }
+
+            .empty-state {
+                padding: 40px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 10px 15px;
+            }
+
+            .header h1 {
+                font-size: 1.1em;
+                gap: 6px;
+            }
+
+            .header-actions {
+                gap: 5px;
+            }
+
+            .btn {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+
+            .container {
+                padding: 10px 5px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 12px;
+                border-radius: 8px;
+            }
+
+            .stat-card h3 {
+                font-size: 10px;
+                margin-bottom: 5px;
+            }
+
+            .stat-card .value {
+                font-size: 1.5em;
+                margin-bottom: 5px;
+            }
+
+            .stat-card .label {
+                font-size: 10px;
+            }
+
+            .chart-box {
+                padding: 10px;
+            }
+
+            .chart-box h2 {
+                font-size: 0.9em;
+            }
+
+            .data-table {
+                padding: 10px;
+            }
+
+            .data-table h2 {
+                font-size: 0.9em;
+            }
+
+            table {
+                font-size: 10px;
+            }
+
+            table th {
+                padding: 6px 4px;
+                font-size: 9px;
+            }
+
+            table td {
+                padding: 6px 4px;
+                font-size: 9px;
+            }
+
+            .form-group {
+                margin-bottom: 8px;
+            }
+
+            label {
+                font-size: 11px;
+                margin-bottom: 3px;
+            }
+
+            select, input {
+                padding: 6px;
+                font-size: 13px;
+            }
+
+            .tabs {
+                padding: 0 5px;
+            }
+
+            .tab-btn {
+                padding: 8px 8px;
+                font-size: 10px;
+            }
+
+            .soil-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .soil-item {
+                padding: 8px;
+                font-size: 11px;
+            }
+
+            .weather-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .weather-card {
+                padding: 12px;
+            }
+
+            .weather-temp {
+                font-size: 1.8em;
+            }
+
+            .weather-icon {
+                font-size: 2em;
+            }
+
+            .weather-details {
+                gap: 6px;
+            }
+
+            .weather-detail {
+                font-size: 10px;
+            }
+
+            .weather-location {
+                font-size: 9px;
+            }
+
+            .badge {
+                padding: 3px 6px;
+                font-size: 9px;
+            }
+
+            .loading {
+                padding: 20px;
+            }
+
+            .spinner {
+                width: 30px;
+                height: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🌾 Fahamu Shamba Analytics</h1>
+        <div class="header-actions">
+            <button class="btn btn-secondary" onclick="refreshAllData()">🔄 Refresh</button>
+            <a href="/farmer-dashboard" class="btn btn-primary">👨‍🌾 Farmer Portal</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('overview')">📊 Overview</button>
+            <button class="tab-btn" onclick="switchTab('predictions')">🌱 Predictions</button>
+            <button class="tab-btn" onclick="switchTab('market')">📈 Market</button>
+            <button class="tab-btn" onclick="switchTab('analysis')">💡 Analysis</button>
+        </div>
+
+        <!-- OVERVIEW TAB -->
+        <div id="overview" class="tab-content active">
+            <!-- Weather Widget -->
+            <div class="weather-grid" id="weatherGrid">
+                <div class="weather-loading">
+                    <div class="spinner"></div>
+                    Loading real-time weather...
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Predictions</h3>
+                    <div class="value" id="totalPredictions">0</div>
+                    <div class="label">Crop recommendations</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Farmers</h3>
+                    <div class="value" id="totalFarmers">0</div>
+                    <div class="label">Registered users</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Feedback Received</h3>
+                    <div class="value" id="totalFeedback">0</div>
+                    <div class="label">User responses</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Most Recommended</h3>
+                    <div class="value" id="topCrop" style="font-size: 1.8em;">-</div>
+                    <div class="label">Top crop</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-grid">
+                <div class="chart-box">
+                    <h2>📈 Weekly Predictions</h2>
+                    <canvas id="predictionsChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h2>🌾 Crop Distribution</h2>
+                    <canvas id="cropsChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h2>📍 Farmers by Region</h2>
+                    <canvas id="subcountiesChart"></canvas>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <h2>System Status</h2>
+                <p>Last updated: <strong id="lastUpdate">-</strong></p>
+            </div>
+        </div>
+
+        <!-- PREDICTIONS TAB -->
+        <div id="predictions" class="tab-content">
+            <div class="data-table">
+                <h2>
+                    Recent Crop Recommendations
+                    <button class="btn btn-primary" onclick="loadPredictions()">Refresh</button>
+                </h2>
+                <div id="predictionsLoading" class="loading">
+                    <div class="spinner"></div>
+                    Loading predictions...
+                </div>
+                <table id="predictionsTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Phone Number</th>
+                            <th>Crop</th>
+                            <th>Location</th>
+                            <th>Soil Type</th>
+                            <th>Season</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody id="predictionsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+
+
+        <!-- MARKET TAB -->
+        <div id="market" class="tab-content">
+            <!-- Market Trends by Center -->
+            <div class="data-table" style="margin-bottom: 30px;">
+                <h2>🏪 Market Trends by Center (Siaya County)</h2>
+                <div style="margin-bottom: 20px;">
+                    <label>Select Market Center:</label>
+                    <select id="marketCenterSelect" onchange="loadMarketCenterTrends()" style="max-width: 300px;">
+                        <option value="siaya-town">Siaya Town</option>
+                        <option value="bondo">Bondo Market</option>
+                        <option value="yala">Yala Market</option>
+                        <option value="ugunja">Ugunja Market</option>
+                        <option value="gem">Gem Market</option>
+                        <option value="alego">Alego Market</option>
+                    </select>
+                </div>
+                <div id="marketCenterData"></div>
+            </div>
+
+            <!-- Market Predictions -->
+            <div class="data-table" style="margin-bottom: 30px;">
+                <h2>📊 Market Predictions</h2>
+                <div id="predictionsContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;"></div>
+            </div>
+
+            <!-- Current Prices Table -->
+            <div class="data-table">
+                <h2>
+                    Market Prices
+                    <button class="btn btn-primary" onclick="loadMarketPrices()">Refresh</button>
+                </h2>
+                <table id="marketTable">
+                    <thead>
+                        <tr>
+                            <th>Crop</th>
+                            <th>Bondo</th>
+                            <th>Ugunja</th>
+                            <th>Yala</th>
+                            <th>Gem</th>
+                            <th>Alego</th>
+                            <th>Trend</th>
+                            <th>Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody id="marketTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ANALYSIS TAB -->
+        <div id="analysis" class="tab-content">
+            <div class="data-table">
+                <h2>🔍 Farm Analysis Tool</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Sub-County:</label>
+                        <select id="recSubCounty">
+                            <option value="">Select Sub-County</option>
+                            <option value="bondo">Bondo</option>
+                            <option value="ugunja">Ugunja</option>
+                            <option value="yala">Yala</option>
+                            <option value="gem">Gem</option>
+                            <option value="alego">Alego</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Soil Type:</label>
+                        <select id="recSoilType">
+                            <option value="">Select Soil Type</option>
+                            <option value="sandy">Sandy</option>
+                            <option value="clay">Clay</option>
+                            <option value="loam">Loam</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Season:</label>
+                        <select id="recSeason">
+                            <option value="">Select Season</option>
+                            <option value="long_rains">Long Rains</option>
+                            <option value="short_rains">Short Rains</option>
+                            <option value="dry">Dry Season</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>&nbsp;</label>
+                        <button class="btn btn-primary" onclick="analyzeRecommendation()" style="width: 100%;">Analyze Farm</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div id="recResults" style="display: none;">
+                <div class="data-table">
+                    <h2>📊 Top Crop Recommendations</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Suitability</th>
+                                <th>Yield Range</th>
+                                <th>Water Need</th>
+                                <th>Market Price</th>
+                                <th>Risk Level</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="data-table">
+                    <h2>🧪 Soil Assessment</h2>
+                    <div id="soilAssessmentDiv"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let charts = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadWeatherData();
+            refreshAllData();
+            loadMarketCenterTrends();
+            loadMarketPredictions();
+            setInterval(refreshAllData, 60000);
+            setInterval(loadWeatherData, 600000); // Update weather every 10 minutes
+            setInterval(loadMarketCenterTrends, 600000); // Update market every 10 minutes
+        });
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function refreshAllData() {
+            refreshStats();
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+        }
+
+        async function refreshStats() {
+            try {
+                const response = await fetch(`${API_BASE}/api/stats`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const stats = data.data;
+                    document.getElementById('totalPredictions').textContent = stats.totalPredictions || 0;
+                    document.getElementById('totalFarmers').textContent = stats.totalFarmers || 0;
+                    document.getElementById('totalFeedback').textContent = stats.totalFeedback || 0;
+                    document.getElementById('topCrop').textContent = stats.topCrop || '-';
+                    renderCharts(stats);
+                }
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+            }
+        }
+
+        function renderCharts(stats) {
+            if (!charts.predictions) {
+                const ctx = document.getElementById('predictionsChart').getContext('2d');
+                charts.predictions = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Predictions',
+                            data: [12, 19, 8, 15, 22, 18, 25],
+                            borderColor: '#1e5631',
+                            backgroundColor: 'rgba(30, 86, 49, 0.08)',
+                            tension: 0.4,
+                            fill: true,
+                            pointBackgroundColor: '#1e5631',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            if (!charts.crops) {
+                const ctx = document.getElementById('cropsChart').getContext('2d');
+                charts.crops = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Maize', 'Beans', 'Rice', 'Sorghum', 'Others'],
+                        datasets: [{
+                            data: [25, 20, 18, 15, 22],
+                            backgroundColor: ['#1e5631', '#2d7649', '#4a9d6f', '#7cb342', '#9ccc65']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+
+            if (!charts.subcounties) {
+                const ctx = document.getElementById('subcountiesChart').getContext('2d');
+                charts.subcounties = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Bondo', 'Ugunja', 'Yala', 'Gem', 'Alego'],
+                        datasets: [{
+                            label: 'Farmers',
+                            data: [45, 38, 32, 41, 29],
+                            backgroundColor: '#1e5631'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        }
+
+        async function loadPredictions() {
+            try {
+                const response = await fetch(`${API_BASE}/api/predictions?limit=20`);
+                const data = await response.json();
+                
+                const tbody = document.getElementById('predictionsTableBody');
+                tbody.innerHTML = '';
+                
+                if (data.predictions && data.predictions.length > 0) {
+                    data.predictions.forEach(pred => {
+                        const row = tbody.insertRow();
+                        row.innerHTML = `
+                            <td>${new Date(pred.created_at).toLocaleDateString()}</td>
+                            <td>${pred.phone_number || '-'}</td>
+                            <td><strong>${pred.predicted_crop}</strong></td>
+                            <td>${pred.sub_county}</td>
+                            <td>${pred.soil_type}</td>
+                            <td>${pred.season}</td>
+                            <td><span class="badge badge-success">${pred.confidence}%</span></td>
+                        `;
+                    });
+                    document.getElementById('predictionsLoading').style.display = 'none';
+                    document.getElementById('predictionsTable').style.display = 'table';
+                } else {
+                    document.getElementById('predictionsLoading').innerHTML = '<p class="empty-state"><p>No predictions found</p></p>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function loadFarmers() {
+            try {
+                // Try to load from farmer profiles first, fallback to old farmers endpoint
+                let response = await fetch(`${API_BASE}/api/farmer-profile?limit=50`);
+                let data = await response.json();
+                
+                const tbody = document.getElementById('farmersTableBody');
+                tbody.innerHTML = '';
+                
+                let farmers = [];
+                
+                // Handle farmer profile data
+                if (data.success && data.data && data.data.length > 0) {
+                    farmers = data.data.map(farmer => ({
+                        id: farmer.farmer_id,
+                        phone_number: farmer.phone_number,
+                        sub_county: farmer.sub_county,
+                        soil_type: farmer.soil_type,
+                        preferred_language: farmer.preferred_language,
+                        created_at: farmer.created_at,
+                        first_name: farmer.first_name,
+                        last_name: farmer.last_name
+                    }));
+                }
+                // Fallback to old farmers endpoint
+                else if (data.farmers && data.farmers.length > 0) {
+                    farmers = data.farmers;
+                }
+                
+                if (farmers.length > 0) {
+                    farmers.forEach(farmer => {
+                        const row = tbody.insertRow();
+                        const fullName = farmer.first_name && farmer.last_name 
+                            ? `${farmer.first_name} ${farmer.last_name}` 
+                            : farmer.id;
+                        row.innerHTML = `
+                            <td>${farmer.id}</td>
+                            <td>${farmer.phone_number}</td>
+                            <td>${farmer.sub_county}</td>
+                            <td>${farmer.soil_type || '-'}</td>
+                            <td><span class="badge badge-primary">${farmer.preferred_language}</span></td>
+                            <td>${new Date(farmer.created_at).toLocaleDateString()}</td>
+                        `;
+                    });
+                    document.getElementById('farmersLoading').style.display = 'none';
+                    document.getElementById('farmersTable').style.display = 'table';
+                } else {
+                    document.getElementById('farmersLoading').innerHTML = '<p class="empty-state"><p>No farmers registered</p></p>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function loadMarketPrices() {
+            try {
+                const response = await fetch(`${API_BASE}/api/market-prices`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const tbody = document.getElementById('marketTableBody');
+                    tbody.innerHTML = '';
+                    
+                    data.data.prices.forEach(price => {
+                        const row = tbody.insertRow();
+                        const trendBadge = `<span class="badge ${price.trend === 'up' ? 'badge-success' : 'badge-warning'}">${price.trend.toUpperCase()}</span>`;
+                        row.innerHTML = `
+                            <td><strong>${price.crop}</strong></td>
+                            <td>KSh ${price.bondo}</td>
+                            <td>KSh ${price.ugunja}</td>
+                            <td>KSh ${price.yala}</td>
+                            <td>KSh ${price.gem}</td>
+                            <td>KSh ${price.alego}</td>
+                            <td>${trendBadge}</td>
+                            <td>${new Date(price.lastUpdated).toLocaleDateString()}</td>
+                        `;
+                    });
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function analyzeRecommendation() {
+            const subCounty = document.getElementById('recSubCounty').value;
+            const soilType = document.getElementById('recSoilType').value;
+            const season = document.getElementById('recSeason').value;
+
+            if (!subCounty || !soilType || !season) {
+                alert('Please select all fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/analyze-farm`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ subCounty, soilType, season, budget: 5000, farmSize: 2 })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const tbody = document.getElementById('recTableBody');
+                    tbody.innerHTML = '';
+
+                    data.data.recommendations.recommendations.forEach(rec => {
+                        const row = tbody.insertRow();
+                        row.innerHTML = `
+                            <td><strong>${rec.name}</strong></td>
+                            <td><span class="badge badge-success">${rec.score}%</span></td>
+                            <td>${rec.yieldRange}</td>
+                            <td>${rec.waterReq}</td>
+                            <td>KSh ${rec.marketPrice?.price || '-'}</td>
+                            <td>${rec.risk}</td>
+                        `;
+                    });
+
+                    const soil = data.data.soilAssessment;
+                    document.getElementById('soilAssessmentDiv').innerHTML = `
+                        <div style="margin-bottom: 15px;">
+                            <strong style="color: #1e5631; font-size: 1.1em;">Quality: ${soil.assessment.quality}</strong>
+                        </div>
+                        <div class="soil-grid">
+                            <div class="soil-item">
+                                <strong>pH</strong>
+                                <span>${soil.pH}</span>
+                            </div>
+                            <div class="soil-item">
+                                <strong>Nitrogen</strong>
+                                <span>${soil.nitrogen}%</span>
+                            </div>
+                            <div class="soil-item">
+                                <strong>Phosphorus</strong>
+                                <span>${soil.phosphorus} mg/kg</span>
+                            </div>
+                            <div class="soil-item">
+                                <strong>Potassium</strong>
+                                <span>${soil.potassium} mg/kg</span>
+                            </div>
+                            <div class="soil-item">
+                                <strong>Organic Matter</strong>
+                                <span>${soil.organicMatter}%</span>
+                            </div>
+                        </div>
+                        ${soil.assessment.issues.length > 0 ? `
+                            <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 8px;">
+                                <strong style="color: #856404;">Issues to Address:</strong>
+                                <ul style="margin: 10px 0 0 20px; color: #856404;">
+                                    ${soil.assessment.issues.map(issue => `<li>${issue}</li>`).join('')}
+                                </ul>
+                            </div>
+                        ` : ''}
+                    `;
+
+                    document.getElementById('recResults').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error analyzing farm');
+            }
+        }
+
+        // Market Data Functions
+        function getTrendIcon(trend) {
+            const icons = {
+                'up': '📈',
+                'down': '📉',
+                'stable': '➡️'
+            };
+            return icons[trend] || '•';
+        }
+
+        async function loadMarketCenterTrends() {
+            const centerSelect = document.getElementById('marketCenterSelect');
+            if (!centerSelect) {
+                console.warn('Market center select not found');
+                return;
+            }
+
+            const centerCode = centerSelect.value;
+            if (!centerCode) {
+                console.warn('No market center selected');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/market-trends`);
+                
+                if (!response.ok) {
+                    throw new Error(`API returned ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(data.error || 'API returned failure');
+                }
+
+                if (!data.data) {
+                    throw new Error('No data returned from API');
+                }
+
+                const center = data.data[centerCode];
+                if (!center) {
+                    throw new Error(`Market center "${centerCode}" not found`);
+                }
+
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Crop</th>
+                                <th>Current Price</th>
+                                <th>Trend</th>
+                                <th>Change %</th>
+                                <th>Price History</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                if (!center.crops || center.crops.length === 0) {
+                    throw new Error('No crop data for this market center');
+                }
+
+                center.crops.forEach(crop => {
+                    const changeColor = crop.changePercent > 0 ? '#27ae60' : crop.changePercent < 0 ? '#e74c3c' : '#95a5a6';
+                    const changeSign = crop.changePercent > 0 ? '+' : '';
+                    html += `
+                        <tr>
+                            <td><strong>${crop.crop}</strong></td>
+                            <td>KSh ${crop.price}</td>
+                            <td>${getTrendIcon(crop.trend)} ${crop.trend.charAt(0).toUpperCase() + crop.trend.slice(1)}</td>
+                            <td style="color: ${changeColor}; font-weight: 600;">${changeSign}${crop.changePercent}%</td>
+                            <td>
+                                <small style="color: #7f8c8d;">
+                                    ${crop.history.join(' → ')}
+                                </small>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                        </tbody>
+                    </table>
+                    <p style="margin-top: 15px; color: #7f8c8d; font-size: 0.9em;">
+                        📍 ${center.name} | Last updated: ${new Date(center.lastUpdated).toLocaleString()}
+                    </p>
+                `;
+
+                document.getElementById('marketCenterData').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading market trends:', error);
+                document.getElementById('marketCenterData').innerHTML = `
+                    <div style="padding: 20px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 8px; color: #721c24;">
+                        <strong>⚠️ Error Loading Market Data</strong><br>
+                        ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        async function loadMarketPredictions() {
+            const crops = ['maize', 'beans', 'rice', 'sorghum', 'groundnuts'];
+            const container = document.getElementById('predictionsContainer');
+            container.innerHTML = '';
+
+            let loadedCount = 0;
+
+            for (const crop of crops) {
+                try {
+                    const response = await fetch(`${API_BASE}/api/market-prediction/${crop}`);
+                    
+                    if (!response.ok) {
+                        throw new Error(`API returned ${response.status}`);
+                    }
+
+                    const data = await response.json();
+
+                    if (!data.success) {
+                        throw new Error(data.error || 'API returned failure');
+                    }
+
+                    if (data.data) {
+                        const pred = data.data;
+                        const predictionColor = pred.prediction === 'UP' ? '#27ae60' : pred.prediction === 'DOWN' ? '#e74c3c' : '#f39c12';
+                        const predictionEmoji = pred.prediction === 'UP' ? '📈' : pred.prediction === 'DOWN' ? '📉' : '➡️';
+
+                        const card = document.createElement('div');
+                        card.style.cssText = `
+                            background: white;
+                            border-radius: 12px;
+                            padding: 20px;
+                            border-left: 5px solid ${predictionColor};
+                            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+                        `;
+                        card.innerHTML = `
+                            <div style="margin-bottom: 15px;">
+                                <strong style="font-size: 1.1em;">${pred.crop}</strong>
+                                <span style="float: right; font-size: 1.8em;">${predictionEmoji}</span>
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <strong>Prediction:</strong>
+                                <span style="color: ${predictionColor}; font-weight: 600; font-size: 1.1em;">
+                                    ${pred.prediction}
+                                </span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; font-size: 0.9em;">
+                                <div>
+                                    <strong>Current Avg:</strong><br>
+                                    KSh ${pred.currentAvgPrice.toFixed(2)}
+                                </div>
+                                <div>
+                                    <strong>Forecast:</strong><br>
+                                    KSh ${pred.forecastPrice}
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <strong>Confidence:</strong>
+                                <div style="background: #ecf0f1; border-radius: 8px; height: 6px; margin-top: 5px;">
+                                    <div style="background: ${predictionColor}; height: 100%; width: ${pred.confidence}%; border-radius: 8px;"></div>
+                                </div>
+                                <small style="color: #7f8c8d;">${pred.confidence}%</small>
+                            </div>
+                            <div style="padding: 10px; background: #f8fafb; border-radius: 8px; margin-bottom: 10px; font-size: 0.85em;">
+                                <strong>Reason:</strong><br>
+                                ${pred.reason}
+                            </div>
+                            <small style="color: #7f8c8d;">⏱️ Timeline: ${pred.timeline}</small>
+                        `;
+                        container.appendChild(card);
+                        loadedCount++;
+                    }
+                } catch (error) {
+                    console.error(`Error loading prediction for ${crop}:`, error);
+                    // Continue loading other crops even if one fails
+                }
+            }
+
+            if (loadedCount === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; padding: 20px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 8px; color: #721c24;">
+                        <strong>⚠️ Unable to load market predictions</strong><br>
+                        Please check your connection and try again.
+                    </div>
+                `;
+            }
+        }
+
+        // Weather Data Functions
+        const subCounties = {
+            'bondo': 'Bondo',
+            'ugunja': 'Ugunja',
+            'yala': 'Yala',
+            'gem': 'Gem',
+            'alego': 'Alego'
+        };
+
+        function getWeatherIcon(code) {
+            // WMO Weather interpretation codes
+            const icons = {
+                0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️',
+                45: '🌫️', 48: '🌫️',
+                51: '🌧️', 53: '🌧️', 55: '🌧️',
+                61: '🌧️', 63: '⛈️', 65: '⛈️',
+                71: '🌨️', 73: '🌨️', 75: '🌨️',
+                77: '🌨️', 80: '🌧️', 81: '⛈️', 82: '⛈️',
+                85: '🌨️', 86: '🌨️',
+                95: '⛈️', 96: '⛈️', 99: '⛈️'
+            };
+            return icons[code] || '🌤️';
+        }
+
+        function getWeatherDescription(code) {
+            const descriptions = {
+                0: 'Clear Sky', 1: 'Mainly Clear', 2: 'Partly Cloudy', 3: 'Overcast',
+                45: 'Foggy', 48: 'Depositing Rime Fog',
+                51: 'Light Drizzle', 53: 'Moderate Drizzle', 55: 'Dense Drizzle',
+                61: 'Slight Rain', 63: 'Moderate Rain', 65: 'Heavy Rain',
+                71: 'Slight Snow', 73: 'Moderate Snow', 75: 'Heavy Snow',
+                77: 'Snow Grains', 80: 'Slight Rain Showers', 81: 'Moderate Showers', 82: 'Violent Showers',
+                85: 'Slight Snow Showers', 86: 'Heavy Snow Showers',
+                95: 'Thunderstorm', 96: 'Thunderstorm with Hail', 99: 'Thunderstorm with Hail'
+            };
+            return descriptions[code] || 'Unknown';
+        }
+
+        async function loadWeatherData() {
+            const weatherGrid = document.getElementById('weatherGrid');
+            weatherGrid.innerHTML = '';
+
+            for (const [code, name] of Object.entries(subCounties)) {
+                try {
+                    const response = await fetch(`${API_BASE}/api/weather/current/${code}`);
+                    const data = await response.json();
+
+                    if (data.success && data.data) {
+                        const weather = data.data;
+                        const icon = getWeatherIcon(weather.weather_code);
+                        const description = weather.description || getWeatherDescription(weather.weather_code);
+                        const time = new Date().toLocaleTimeString();
+
+                        const card = document.createElement('div');
+                        card.className = 'weather-card';
+                        card.innerHTML = `
+                            <h3>🌾 ${weather.location || name}</h3>
+                            <div class="weather-main">
+                                <div>
+                                    <div class="weather-temp">${weather.temperature}°C</div>
+                                    <div class="weather-desc">${description}</div>
+                                </div>
+                                <div class="weather-icon">${icon}</div>
+                            </div>
+                            <div class="weather-details">
+                                <div class="weather-detail">
+                                    <strong>💧 Humidity</strong>
+                                    ${weather.humidity}%
+                                </div>
+                                <div class="weather-detail">
+                                    <strong>💨 Wind Speed</strong>
+                                    ${weather.wind_speed} m/s
+                                </div>
+                                <div class="weather-detail">
+                                    <strong>🌧️ Precipitation</strong>
+                                    ${weather.precipitation || 0} mm
+                                </div>
+                                <div class="weather-detail">
+                                    <strong>🧭 Direction</strong>
+                                    ${weather.wind_direction}°
+                                </div>
+                            </div>
+                            <div class="weather-location">Updated: ${time}</div>
+                        `;
+                        weatherGrid.appendChild(card);
+                    } else {
+                        throw new Error(data.error || 'No data returned');
+                    }
+                } catch (error) {
+                    console.error(`Error loading weather for ${name}:`, error);
+                    const card = document.createElement('div');
+                    card.className = 'weather-card';
+                    card.style.background = '#e74c3c';
+                    card.innerHTML = `
+                        <h3>🌾 ${name}</h3>
+                        <p>⚠️ ${error.message}</p>
+                    `;
+                    weatherGrid.appendChild(card);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fahamu Shamba - Crop Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #2E8B57, #3CB371);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            background: #2E8B57;
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 25px;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2E8B57;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 16px;
+            border: 2px solid #2E8B57;
+            border-radius: 12px;
+            background: white;
+            color: #2E8B57;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background: #2E8B57;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .btn.selected {
+            background: #2E8B57;
+            color: white;
+        }
+        
+        .option-group {
+            margin-bottom: 25px;
+        }
+        
+        .option-label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: bold;
+            color: #333;
+            font-size: 16px;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .option-btn {
+            padding: 14px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .option-btn.selected {
+            border-color: #2E8B57;
+            background: #2E8B57;
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .predict-btn {
+            width: 100%;
+            padding: 18px;
+            background: #2E8B57;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 25px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .predict-btn:hover:not(:disabled) {
+            background: #26734d;
+            transform: translateY(-2px);
+        }
+        
+        .predict-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 2px solid #e8f5e8;
+        }
+        
+        .crop-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2E8B57;
+            margin-bottom: 15px;
+        }
+        
+        .confidence-badge {
+            background: #FFD700;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #333;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        .reason-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+            margin: 15px 0;
+            border-left: 4px solid #2E8B57;
+        }
+        
+        .feedback-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .feedback-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .yes-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .no-btn {
+            background: #f44336;
+            color: white;
+        }
+        
+        .back-btn {
+            width: 100%;
+            padding: 15px;
+            background: #666;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .ussd-info {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #2E8B57;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #2E8B57;
+        }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2E8B57;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌱 Fahamu Shamba</h1>
+            <p>AI-Powered Crop Prediction for Farmers</p>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <!-- Language Screen -->
+            <div id="languageScreen" class="screen active">
+                <div class="section-title">Choose Your Language</div>
+                <div class="btn-group">
+                    <button class="btn" onclick="selectLanguage('english')">🇬🇧 English</button>
+                    <button class="btn" onclick="selectLanguage('swahili')">🇰🇪 Kiswahili</button>
+                    <button class="btn" onclick="selectLanguage('luo')">👨‍🌾 Dholuo</button>
+                </div>
+            </div>
+           <!-- Add this in your index.html, for example after the header -->
+<div style="text-align: center; margin: 20px 0;">
+    <button onclick="window.location.href='/dashboard'" 
+            style="padding: 15px 30px; 
+                   background: linear-gradient(135deg, #2E8B57, #3CB371); 
+                   color: white; 
+                   border: none; 
+                   border-radius: 10px; 
+                   cursor: pointer; 
+                   font-size: 16px; 
+                   font-weight: bold;
+                   box-shadow: 0 4px 15px rgba(46, 139, 87, 0.3);
+                   transition: all 0.3s ease;">
+        🚀 Go to Farmer Dashboard
+    </button>
+</div>
+</div>
+            <!-- Input Screen -->
+            <div id="inputScreen" class="screen">
+                <div class="option-group">
+                    <label class="option-label" id="subCountyLabel">Select Sub-County</label>
+                    <div class="options-grid" id="subCountyOptions"></div>
+                </div>
+                
+                <div class="option-group">
+                    <label class="option-label" id="soilTypeLabel">Soil Type</label>
+                    <div class="options-grid" id="soilTypeOptions"></div>
+                </div>
+                
+                <div class="option-group">
+                    <label class="option-label" id="seasonLabel">Season</label>
+                    <div class="options-grid" id="seasonOptions"></div>
+                </div>
+                
+                <button id="predictBtn" class="predict-btn" onclick="getPrediction()" disabled>
+                    🌾 Get Prediction
+                </button>
+                
+                <div class="ussd-info">
+                    <strong>📞 No Smartphone?</strong><br>
+                    Dial: *384*86#<br>
+                    <small>Available in all 3 languages</small>
+                </div>
+            </div>
+            
+            <!-- Loading Screen -->
+            <div id="loadingScreen" class="screen">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div class="section-title">🔍 Analyzing Your Farm...</div>
+                    <p>Please wait while we process your information</p>
+                </div>
+            </div>
+            
+            <!-- Result Screen -->
+            <div id="resultScreen" class="screen">
+                <div class="section-title">🎯 We Recommend</div>
+                <div class="result-card">
+                    <div class="crop-name" id="cropResult">CROP</div>
+                    <div class="confidence-badge">
+                        Confidence: <span id="confidenceResult">0</span>%
+                    </div>
+                    <div class="reason-box">
+                        <strong>Reason:</strong><br>
+                        <span id="reasonResult">Reason will appear here</span>
+                    </div>
+                </div>
+                
+                <div class="feedback-buttons">
+                    <button class="feedback-btn yes-btn" onclick="sendFeedback(true)">👍 Helpful</button>
+                    <button class="feedback-btn no-btn" onclick="sendFeedback(false)">👎 Not Helpful</button>
+                </div>
+                
+                <button class="back-btn" onclick="resetApp()">↻ Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE = 'http://localhost:5000';
+        
+        // Data
+        const translations = {
+            english: {
+                selectSubCounty: "Select Sub-County",
+                soilType: "Soil Type",
+                season: "Season",
+                getPrediction: "Get Prediction",
+                weRecommend: "We Recommend",
+                confidence: "Confidence",
+                reason: "Reason",
+                helpful: "Helpful",
+                notHelpful: "Not Helpful",
+                tryAgain: "Try Again",
+                analyzing: "Analyzing Your Farm...",
+                subCounties: ["Bondo", "Ugunja", "Yala", "Gem", "Alego"],
+                soilTypes: ["Sandy Soil", "Clay Soil", "Loam Soil"],
+                seasons: ["Long Rains", "Short Rains", "Dry Season"]
+            },
+            swahili: {
+                selectSubCounty: "Chagua Sub-Kaunti",
+                soilType: "Aina ya Udongo",
+                season: "Msimu",
+                getPrediction: "Pata Utabiri",
+                weRecommend: "Tunapendekeza",
+                confidence: "Uhakika",
+                reason: "Sababu",
+                helpful: "Inasaidia",
+                notHelpful: "Haisaidii",
+                tryAgain: "Jaribu Tena",
+                analyzing: "Inachambua Shamba Lako...",
+                subCounties: ["Bondo", "Ugunja", "Yala", "Gem", "Alego"],
+                soilTypes: ["Udongo wa Mchanga", "Udongo wa Mfinyanzi", "Udongo wa Tanuri"],
+                seasons: ["Mvua Nyingi", "Mvua Fupi", "Msimu wa Kiangazi"]
+            },
+            luo: {
+                selectSubCounty: "Yier Sub-County",
+                soilType: "Tongo",
+                season: "Piny",
+                getPrediction: "Nong'o Kito",
+                weRecommend: "Waneno ni",
+                confidence: "Geno",
+                reason: "Mano",
+                helpful: "Konyo",
+                notHelpful: "Ok konyo",
+                tryAgain: "Tem Kendo",
+                analyzing: "I donjo paro e puodhi...",
+                subCounties: ["Bondo", "Ugunja", "Yala", "Gem", "Alego"],
+                soilTypes: ["Tongo Anyong", "Tongo Lal", "Tongo Ber"],
+                seasons: ["Piny Ruodho", "Piny Ruodho Machon", "Piny Kwo"]
+            }
+        };
+
+        let currentLanguage = 'english';
+        let selectedSubCounty = null;
+        let selectedSoilType = null;
+        let selectedSeason = null;
+
+        // Initialize the app
+        function initApp() {
+            updateUI();
+        }
+
+        // Language selection
+        function selectLanguage(lang) {
+            currentLanguage = lang;
+            showScreen('inputScreen');
+            updateUI();
+        }
+
+        // Show specific screen
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Update UI based on current language
+        function updateUI() {
+            const t = translations[currentLanguage];
+            
+            // Update labels
+            document.getElementById('subCountyLabel').textContent = t.selectSubCounty;
+            document.getElementById('soilTypeLabel').textContent = t.soilType;
+            document.getElementById('seasonLabel').textContent = t.season;
+            document.getElementById('predictBtn').textContent = '🌾 ' + t.getPrediction;
+            document.querySelector('#resultScreen .section-title').textContent = '🎯 ' + t.weRecommend;
+            document.querySelector('.yes-btn').textContent = '👍 ' + t.helpful;
+            document.querySelector('.no-btn').textContent = '👎 ' + t.notHelpful;
+            document.querySelector('.back-btn').textContent = '↻ ' + t.tryAgain;
+            
+            // Update options
+            updateOptions('subCountyOptions', t.subCounties, 'subCounty');
+            updateOptions('soilTypeOptions', t.soilTypes, 'soilType');
+            updateOptions('seasonOptions', t.seasons, 'season');
+            
+            updatePredictButton();
+        }
+
+        // Update option buttons
+        function updateOptions(containerId, options, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => selectOption(type, index);
+                container.appendChild(button);
+            });
+        }
+
+        // Select option
+        function selectOption(type, index) {
+            // Remove selected class from all buttons of this type
+            const container = document.getElementById(type + 'Options');
+            container.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked button
+            container.children[index].classList.add('selected');
+            
+            // Store selection
+            if (type === 'subCounty') selectedSubCounty = index;
+            if (type === 'soilType') selectedSoilType = index;
+            if (type === 'season') selectedSeason = index;
+            
+            updatePredictButton();
+        }
+
+        // Update predict button state
+        function updatePredictButton() {
+            const btn = document.getElementById('predictBtn');
+            btn.disabled = !(selectedSubCounty !== null && selectedSoilType !== null && selectedSeason !== null);
+        }
+
+        // Get prediction from backend
+        async function getPrediction() {
+            showScreen('loadingScreen');
+            
+            const subCounties = ['bondo', 'ugunja', 'yala', 'gem', 'alego'];
+            const soilTypes = ['sandy', 'clay', 'loam'];
+            const seasons = ['long_rains', 'short_rains', 'dry'];
+            
+            try {
+                const response = await fetch(API_BASE + '/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        subCounty: subCounties[selectedSubCounty],
+                        soilType: soilTypes[selectedSoilType],
+                        season: seasons[selectedSeason],
+                        language: currentLanguage
+                    }),
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('cropResult').textContent = data.crop.toUpperCase();
+                    document.getElementById('confidenceResult').textContent = data.confidence;
+                    document.getElementById('reasonResult').textContent = data.reason;
+                    showScreen('resultScreen');
+                } else {
+                    alert('Error: ' + data.message);
+                    showScreen('inputScreen');
+                }
+            } catch (error) {
+                alert('Connection error. Please make sure the backend is running on localhost:5000');
+                showScreen('inputScreen');
+            }
+        }
+
+        // Send feedback
+        function sendFeedback(isHelpful) {
+            alert('Thank you for your feedback!');
+            resetApp();
+        }
+
+        // Reset app
+        function resetApp() {
+            selectedSubCounty = null;
+            selectedSoilType = null;
+            selectedSeason = null;
+            showScreen('inputScreen');
+            updateUI();
+        }
+
+        // Initialize app when page loads
+        window.onload = initApp;
+    </script>
+</body>
+</html>
